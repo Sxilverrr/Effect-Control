@@ -3,7 +3,9 @@ package com.sxilverr.effectcontrol;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
@@ -19,6 +21,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public class EffectControlData extends SavedData {
     private static final String FILE_ID = EffectControl.MOD_ID;
     private static final String FLAG_PREFIX = "flag:";
+    private static final String KEEP_PREFIX = "keep:";
 
     private final Map<UUID, Map<String, Integer>> counts = new HashMap<>();
 
@@ -77,13 +80,41 @@ public class EffectControlData extends SavedData {
     }
 
     public void setFlag(UUID player, String name) {
-        counts.computeIfAbsent(player, id -> new HashMap<>()).put(FLAG_PREFIX + name, 1);
-        setDirty();
+        mark(player, FLAG_PREFIX + name);
     }
 
     public void clearFlag(UUID player, String name) {
+        unmark(player, FLAG_PREFIX + name);
+    }
+
+    public boolean keeps(UUID player, ResourceLocation effect) {
+        return count(player, KEEP_PREFIX + effect) > 0;
+    }
+
+    public void keep(UUID player, ResourceLocation effect) {
+        mark(player, KEEP_PREFIX + effect);
+    }
+
+    public void release(UUID player, ResourceLocation effect) {
+        unmark(player, KEEP_PREFIX + effect);
+    }
+
+    public void releaseMissing(ServerPlayer player) {
+        Map<String, Integer> values = counts.get(player.getUUID());
+        if (values != null && values.keySet().removeIf(key -> key.startsWith(KEEP_PREFIX)
+                && !Effects.has(player, ResourceLocation.tryParse(key.substring(KEEP_PREFIX.length()))))) {
+            setDirty();
+        }
+    }
+
+    private void mark(UUID player, String key) {
+        counts.computeIfAbsent(player, id -> new HashMap<>()).put(key, 1);
+        setDirty();
+    }
+
+    private void unmark(UUID player, String key) {
         Map<String, Integer> values = counts.get(player);
-        if (values != null && values.remove(FLAG_PREFIX + name) != null) {
+        if (values != null && values.remove(key) != null) {
             setDirty();
         }
     }

@@ -8,6 +8,7 @@ public record EffectSpec(
         int amplifier,
         boolean ambient,
         boolean particles,
-        boolean icon
+        boolean icon,
+        boolean curable
 ) {
 }

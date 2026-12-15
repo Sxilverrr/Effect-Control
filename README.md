@@ -33,6 +33,7 @@ effects = [
 | `particles` | Show the particles. | `true` |
 | `icon` | Show the HUD icon. | `true` |
 | `hidden` | Shorthand for `particles=false, icon=false`. | `false` |
+| `curable` | `false` prevents the effect from being removed such as milk or totems. | `true` |
 
 ## Triggers
 
@@ -251,7 +252,7 @@ This clears saved `limit` counters and flags.
 
 | Command | Clears |
 | --- | --- |
-| `/effectcontrol reset` | Whoever ran it |
+| `/effectcontrol reset` | You |
 | `/effectcontrol reset <targets>` | The players a selector picks out |
 | `/effectcontrol reset all` | Every stored player, online or not |
 

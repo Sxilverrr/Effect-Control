@@ -56,6 +56,7 @@ public final class EffectControlNeoEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             EventKind kind = event.isEndConquered() ? EventKind.END_RETURN : EventKind.RESPAWN;
             StateScanner.forget(player.getUUID());
+            EffectApplier.releaseMissing(player);
             EffectApplier.apply(player, TriggerContext.spawn(kind, dimension(player)));
         }
     }
@@ -221,6 +222,10 @@ public final class EffectControlNeoEvents {
     @SubscribeEvent
     public static void onEffectRemoved(MobEffectEvent.Remove event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            if (EffectApplier.keeps(player, event.getEffectInstance())) {
+                event.setCanceled(true);
+                return;
+            }
             EffectChanges.note(player, event.getEffectInstance(), true);
         }
     }
@@ -228,6 +233,7 @@ public final class EffectControlNeoEvents {
     @SubscribeEvent
     public static void onEffectExpired(MobEffectEvent.Expired event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            EffectApplier.release(player, event.getEffectInstance());
             EffectChanges.note(player, event.getEffectInstance(), true);
         }
     }

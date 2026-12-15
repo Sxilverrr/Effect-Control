@@ -3,7 +3,6 @@ package com.sxilverr.effectcontrol;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.effect.MobEffectInstance;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -16,7 +15,7 @@ public final class DelayedEffects {
     private DelayedEffects() {
     }
 
-    public static void queue(UUID player, List<ResourceLocation> removals, List<MobEffectInstance> grants, int delay) {
+    public static void queue(UUID player, List<ResourceLocation> removals, List<EffectSpec> grants, int delay) {
         QUEUE.add(new Pending(player, removals, grants, delay));
     }
 
@@ -46,10 +45,10 @@ public final class DelayedEffects {
     private static final class Pending {
         private final UUID player;
         private final List<ResourceLocation> removals;
-        private final List<MobEffectInstance> grants;
+        private final List<EffectSpec> grants;
         private int remaining;
 
-        private Pending(UUID player, List<ResourceLocation> removals, List<MobEffectInstance> grants, int remaining) {
+        private Pending(UUID player, List<ResourceLocation> removals, List<EffectSpec> grants, int remaining) {
             this.player = player;
             this.removals = removals;
             this.grants = grants;

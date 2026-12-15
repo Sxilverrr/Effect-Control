@@ -95,6 +95,7 @@ public record EffectRule(
         boolean particles = true;
         boolean icon = true;
         boolean hidden = false;
+        boolean curable = true;
         String id = null;
 
         for (String part : tokenize(text)) {
@@ -343,6 +344,13 @@ public record EffectRule(
                     }
                     hidden = parsed;
                 }
+                case "curable" -> {
+                    Boolean parsed = parseBoolean(value);
+                    if (parsed == null) {
+                        return null;
+                    }
+                    curable = parsed;
+                }
                 case "id" -> id = value;
                 default -> {
                     return null;
@@ -377,7 +385,7 @@ public record EffectRule(
                 List.copyOf(weather), biomeState ? List.of() : List.copyOf(biomes), List.copyOf(tags), List.copyOf(gamemodes),
                 List.copyOf(difficulties), List.copyOf(wearing), statType, statId, statCount, chance, cooldown);
         EffectSpec spec = effect == null ? null
-                : new EffectSpec(effect, durationTicks, level - 1, ambient, particles, icon);
+                : new EffectSpec(effect, durationTicks, level - 1, ambient, particles, icon, curable);
         String counterKey = id != null ? id : defaultKey(effect, trigger, filter, world);
         return new EffectRule(counterKey, spec, trigger, filter, world, action,
                 List.copyOf(requires), List.copyOf(missing), flags, limit);

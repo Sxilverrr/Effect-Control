@@ -31,7 +31,7 @@ public final class EffectApplier {
         EffectControlData data = EffectControlData.get(player.level().getServer());
         UUID id = player.getUUID();
         List<ResourceLocation> removals = new ArrayList<>();
-        List<MobEffectInstance> grants = new ArrayList<>();
+        List<EffectSpec> grants = new ArrayList<>();
 
         for (EffectRule rule : rules) {
             if (!rule.matches(context)) {
@@ -59,11 +59,7 @@ public final class EffectApplier {
                 if (rule.action() == EffectAction.REMOVE) {
                     removals.add(rule.effect().effect());
                 } else {
-                    MobEffectInstance instance = Effects.instance(rule.effect());
-                    if (instance == null) {
-                        continue;
-                    }
-                    grants.add(instance);
+                    grants.add(rule.effect());
                 }
             }
             if (rule.limit() > 0) {
@@ -150,12 +146,35 @@ public final class EffectApplier {
         return false;
     }
 
-    static void run(ServerPlayer player, List<ResourceLocation> removals, List<MobEffectInstance> grants) {
+    static void run(ServerPlayer player, List<ResourceLocation> removals, List<EffectSpec> grants) {
+        EffectControlData data = EffectControlData.get(player.level().getServer());
         for (ResourceLocation effect : removals) {
+            data.release(player.getUUID(), effect);
             Effects.remove(player, effect);
         }
-        for (MobEffectInstance effect : grants) {
-            player.addEffect(new MobEffectInstance(effect));
+        for (EffectSpec spec : grants) {
+            MobEffectInstance effect = Effects.instance(spec);
+            if (effect == null) {
+                continue;
+            }
+            player.addEffect(effect);
+            if (!spec.curable() && Effects.has(player, spec.effect())) {
+                data.keep(player.getUUID(), spec.effect());
+            }
         }
+    }
+
+    public static boolean keeps(ServerPlayer player, MobEffectInstance effect) {
+        return effect != null && EffectControlData.get(player.level().getServer()).keeps(player.getUUID(), Effects.id(effect));
+    }
+
+    public static void release(ServerPlayer player, MobEffectInstance effect) {
+        if (effect != null) {
+            EffectControlData.get(player.level().getServer()).release(player.getUUID(), Effects.id(effect));
+        }
+    }
+
+    public static void releaseMissing(ServerPlayer player) {
+        EffectControlData.get(player.level().getServer()).releaseMissing(player);
     }
 }
